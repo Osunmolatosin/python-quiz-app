@@ -13,3 +13,5 @@ An interactive desktop quiz application built with Python and CustomTkinter.
 1. Install CustomTkinter:
    ```bash
    pip install customtkinter
+   python3 "Oluwatosin quiz generator.py"
+   Once you commit those changes, your `README.md` will be properly formatted and completely match your uploaded file, and you're all set to submit `https://github.com/Osunmolatosin/python-quiz-app`.
