@@ -51,7 +51,8 @@ class ModernQuizApp:
 
         # Keep clean copy of base quiz data for saving/reloading
         self.base_data = copy.deepcopy(data)
-        self.questions = [self.clean_prefix(q) for q in self.base_data["question"]]
+        self.questions = [self.clean_prefix(q)
+                          for q in self.base_data["question"]]
         self.options = [list(opts) for opts in self.base_data["options"]]
         self.answers = list(self.base_data["answer"])
 
@@ -154,7 +155,8 @@ class ModernQuizApp:
 
         # --- LEFT PANEL: Question & Immediate Feedback ---
         self.left_panel = ctk.CTkFrame(self.workspace, fg_color="transparent")
-        self.left_panel.pack(side="left", fill="both", expand=True, padx=(0, 15))
+        self.left_panel.pack(side="left", fill="both",
+                             expand=True, padx=(0, 15))
 
         # Top Progress Bar
         self.progress_label = ctk.CTkLabel(
@@ -246,7 +248,8 @@ class ModernQuizApp:
         self.next_btn.pack(side="right")
 
         # --- RIGHT PANEL: Box-Ticking Question Navigator (1 - N) ---
-        self.right_panel = ctk.CTkFrame(self.workspace, width=245, corner_radius=15)
+        self.right_panel = ctk.CTkFrame(
+            self.workspace, width=245, corner_radius=15)
         self.right_panel.pack(side="right", fill="y")
         self.right_panel.pack_propagate(False)
 
@@ -281,7 +284,8 @@ class ModernQuizApp:
         self.remain_label.pack(anchor="w", padx=12, pady=(2, 8))
 
         # Scrollable Clickable Numbered Grid
-        self.grid_frame = ctk.CTkScrollableFrame(self.right_panel, fg_color="transparent")
+        self.grid_frame = ctk.CTkScrollableFrame(
+            self.right_panel, fg_color="transparent")
         self.grid_frame.pack(fill="both", expand=True, padx=10, pady=4)
 
         self.rebuild_nav_grid()
@@ -313,7 +317,7 @@ class ModernQuizApp:
                 height=36,
                 corner_radius=8,
                 font=ctk.CTkFont(size=13, weight="bold"),
-                command=lambda idx=i: self.load_question(idx),
+                command=lambda idx=i: self.jump_to_question(idx),
             )
             btn.grid(row=row, column=col, padx=5, pady=5)
             self.nav_buttons.append(btn)
@@ -405,7 +409,8 @@ class ModernQuizApp:
                 with open(self.json_path, "w", encoding="utf-8") as f:
                     json.dump(self.base_data, f, indent=2)
             except OSError as err:
-                messagebox.showerror("Save Error", f"Could not write to data.json:\n{err}", parent=modal)
+                messagebox.showerror(
+                    "Save Error", f"Could not write to data.json:\n{err}", parent=modal)
                 return
 
             # Update active quiz session immediately
@@ -418,7 +423,8 @@ class ModernQuizApp:
                 self.rebuild_nav_grid()
                 self.load_question(self.data_size - 1)
 
-            messagebox.showinfo("Saved", "Question added and saved to data.json!", parent=modal)
+            messagebox.showinfo(
+                "Saved", "Question added and saved to data.json!", parent=modal)
             modal.destroy()
 
         btn_bar = ctk.CTkFrame(modal, fg_color="transparent")
@@ -449,6 +455,16 @@ class ModernQuizApp:
         else:
             ctk.set_appearance_mode("Light")
 
+    def save_current_selection(self):
+        """Save the selected option even if the user skipped 'Check Answer'."""
+        selected = self.opt_selected.get()
+        if selected != 0:
+            self.user_answers[self.q_no] = selected
+
+    def jump_to_question(self, index):
+        self.save_current_selection()
+        self.load_question(index)
+
     def update_navigator(self):
         done_count = len(self.user_answers)
         remain_count = self.data_size - done_count
@@ -460,7 +476,8 @@ class ModernQuizApp:
         for i, btn in enumerate(self.nav_buttons):
             is_current = (i == self.q_no)
             border_w = 2 if is_current else 0
-            border_c = ("#111827", "#FFFFFF") if is_current else ("#9CA3AF", "#374151")
+            border_c = ("#111827", "#FFFFFF") if is_current else (
+                "#9CA3AF", "#374151")
 
             if i in self.user_answers:
                 is_correct = (self.user_answers[i] == self.answers[i])
@@ -485,7 +502,8 @@ class ModernQuizApp:
             else:
                 btn.configure(
                     text=f"☐ {i + 1}",
-                    fg_color=("#2563EB" if is_current else "#9CA3AF", "#2563EB" if is_current else "#374151"),
+                    fg_color=("#2563EB" if is_current else "#9CA3AF",
+                              "#2563EB" if is_current else "#374151"),
                     hover_color="#1D4ED8",
                     text_color="white",
                     border_width=border_w,
@@ -495,8 +513,10 @@ class ModernQuizApp:
     def load_question(self, index):
         self.q_no = index
         # Dynamically number Q1, Q2, ... based on the randomized sequence
-        self.question_label.configure(text=f"Q{self.q_no + 1}. {self.questions[self.q_no]}")
-        self.progress_label.configure(text=f"Question {self.q_no + 1} of {self.data_size}")
+        self.question_label.configure(
+            text=f"Q{self.q_no + 1}. {self.questions[self.q_no]}")
+        self.progress_label.configure(
+            text=f"Question {self.q_no + 1} of {self.data_size}")
 
         for idx, option_text in enumerate(self.options[self.q_no]):
             self.radio_buttons[idx].configure(text=option_text)
@@ -525,7 +545,8 @@ class ModernQuizApp:
     def check_current_answer(self):
         chosen = self.opt_selected.get()
         if chosen == 0:
-            messagebox.showwarning("Selection Required", "Please select an option before checking your answer.")
+            messagebox.showwarning(
+                "Selection Required", "Please select an option before checking your answer.")
             return
 
         self.user_answers[self.q_no] = chosen
@@ -556,12 +577,15 @@ class ModernQuizApp:
         self.feedback_banner.pack(fill="x", padx=25, pady=(14, 15))
 
     def next_question(self):
+        self.save_current_selection()
         if self.q_no < self.data_size - 1:
             self.load_question(self.q_no + 1)
         else:
             self.finish_quiz()
 
     def finish_quiz(self):
+        self.save_current_selection()
+        self.update_navigator()
         unanswered = self.data_size - len(self.user_answers)
         if unanswered > 0:
             proceed = messagebox.askyesno(
@@ -637,7 +661,8 @@ class ModernQuizApp:
 
                 chosen_num = self.user_answers.get(idx)
                 your_ans_text = (
-                    self.options[idx][chosen_num - 1] if chosen_num else "Not Answered"
+                    self.options[idx][chosen_num -
+                                      1] if chosen_num else "Not Answered"
                 )
                 correct_ans_text = self.options[idx][self.answers[idx] - 1]
 
