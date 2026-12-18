@@ -324,8 +324,8 @@ class ModernQuizApp:
 
     def open_teacher_modal(self):
         modal = ctk.CTkToplevel(self.root)
-        modal.title("Teacher Panel — Add New Question")
-        modal.geometry("520x510")
+        modal.title("Teacher Panel — Add & Manage Questions")
+        modal.geometry("560x680")
         modal.resizable(False, False)
         modal.transient(self.root)
         modal.grab_set()
@@ -334,23 +334,23 @@ class ModernQuizApp:
             modal,
             text="Add a New Quiz Question",
             font=ctk.CTkFont(size=18, weight="bold"),
-        ).pack(pady=(18, 12))
+        ).pack(pady=(16, 10))
 
         form_frame = ctk.CTkFrame(modal, corner_radius=12)
-        form_frame.pack(fill="both", expand=True, padx=22, pady=(0, 15))
+        form_frame.pack(fill="x", padx=22, pady=(0, 12))
 
         ctk.CTkLabel(
             form_frame,
             text="Question Text:",
             font=ctk.CTkFont(size=13, weight="bold"),
-        ).pack(anchor="w", padx=18, pady=(14, 4))
+        ).pack(anchor="w", padx=18, pady=(12, 4))
 
         q_entry = ctk.CTkEntry(
             form_frame,
             placeholder_text="e.g., What does len() do in Python?",
-            height=36,
+            height=34,
         )
-        q_entry.pack(fill="x", padx=18, pady=(0, 10))
+        q_entry.pack(fill="x", padx=18, pady=(0, 8))
 
         option_entries = []
         for idx in range(4):
@@ -358,18 +358,18 @@ class ModernQuizApp:
                 form_frame,
                 text=f"Option {idx + 1}:",
                 font=ctk.CTkFont(size=12, weight="bold"),
-            ).pack(anchor="w", padx=18, pady=(4, 2))
+            ).pack(anchor="w", padx=18, pady=(2, 1))
 
             opt_entry = ctk.CTkEntry(
                 form_frame,
                 placeholder_text=f"Enter choice {idx + 1}",
-                height=32,
+                height=30,
             )
             opt_entry.pack(fill="x", padx=18)
             option_entries.append(opt_entry)
 
         correct_row = ctk.CTkFrame(form_frame, fg_color="transparent")
-        correct_row.pack(fill="x", padx=18, pady=(14, 10))
+        correct_row.pack(fill="x", padx=18, pady=(10, 12))
 
         ctk.CTkLabel(
             correct_row,
@@ -385,6 +385,104 @@ class ModernQuizApp:
             width=140,
         )
         correct_menu.pack(side="right")
+
+        def refresh_teacher_list():
+            for widget in custom_scroll.winfo_children():
+                widget.destroy()
+
+            default_set = {self.clean_prefix(q)
+                           for q in DEFAULT_QUIZ_DATA["question"]}
+            custom_items = [
+                (i, q) for i, q in enumerate(self.questions)
+                if self.clean_prefix(q) not in default_set
+            ]
+
+            if not custom_items:
+                ctk.CTkLabel(
+                    custom_scroll,
+                    text="No teacher-added questions yet. Default questions are protected.",
+                    font=ctk.CTkFont(size=12),
+                    text_color=("#6B7280", "#9CA3AF"),
+                ).pack(pady=14)
+                return
+
+            for q_idx, q_text in custom_items:
+                row = ctk.CTkFrame(custom_scroll, fg_color=(
+                    "#E5E7EB", "#1F2937"), corner_radius=8)
+                row.pack(fill="x", padx=4, pady=4)
+
+                ctk.CTkLabel(
+                    row,
+                    text=q_text,
+                    font=ctk.CTkFont(size=12),
+                    wraplength=360,
+                    justify="left",
+                ).pack(side="left", padx=10, pady=8)
+
+                ctk.CTkButton(
+                    row,
+                    text="Delete",
+                    width=70,
+                    height=28,
+                    fg_color="#DC2626",
+                    hover_color="#B91C1C",
+                    font=ctk.CTkFont(size=12, weight="bold"),
+                    command=lambda text=q_text: delete_teacher_question(text),
+                ).pack(side="right", padx=8, pady=6)
+
+        def delete_teacher_question(target_text):
+            confirm = messagebox.askyesno(
+                "Delete Question",
+                f"Delete this teacher-added question?\n\n\"{target_text}\"",
+                parent=modal,
+            )
+            if not confirm:
+                return
+
+            # Remove from active session
+            if target_text in self.questions:
+                del_idx = self.questions.index(target_text)
+                self.questions.pop(del_idx)
+                self.options.pop(del_idx)
+                self.answers.pop(del_idx)
+                self.data_size = len(self.questions)
+
+                # Shift saved user answers so indexes stay aligned
+                new_user_answers = {}
+                for idx, ans in self.user_answers.items():
+                    if idx < del_idx:
+                        new_user_answers[idx] = ans
+                    elif idx > del_idx:
+                        new_user_answers[idx - 1] = ans
+                self.user_answers = new_user_answers
+
+                if self.q_no >= self.data_size:
+                    self.q_no = max(0, self.data_size - 1)
+
+            # Remove from base_data and persist to data.json
+            cleaned_base = [self.clean_prefix(q)
+                            for q in self.base_data["question"]]
+            if target_text in cleaned_base:
+                b_idx = cleaned_base.index(target_text)
+                self.base_data["question"].pop(b_idx)
+                self.base_data["options"].pop(b_idx)
+                self.base_data["answer"].pop(b_idx)
+
+                try:
+                    with open(self.json_path, "w", encoding="utf-8") as f:
+                        json.dump(self.base_data, f, indent=2)
+                except OSError as err:
+                    messagebox.showerror(
+                        "Save Error", f"Could not update data.json:\n{err}", parent=modal)
+                    return
+
+            if hasattr(self, "workspace") and self.workspace.winfo_exists():
+                self.rebuild_nav_grid()
+                self.load_question(self.q_no)
+
+            refresh_teacher_list()
+            messagebox.showinfo(
+                "Deleted", "Teacher question removed from data.json.", parent=modal)
 
         def save_new_question():
             q_text = self.clean_prefix(q_entry.get())
@@ -423,18 +521,23 @@ class ModernQuizApp:
                 self.rebuild_nav_grid()
                 self.load_question(self.data_size - 1)
 
+            # Clear inputs and refresh the custom questions list
+            q_entry.delete(0, "end")
+            for e in option_entries:
+                e.delete(0, "end")
+            refresh_teacher_list()
             messagebox.showinfo(
                 "Saved", "Question added and saved to data.json!", parent=modal)
-            modal.destroy()
 
         btn_bar = ctk.CTkFrame(modal, fg_color="transparent")
-        btn_bar.pack(pady=(0, 16))
+        btn_bar.pack(pady=(0, 10))
 
         ctk.CTkButton(
             btn_bar,
             text="Cancel",
             command=modal.destroy,
-            width=120,
+            width=130,
+            height=38,
             fg_color="#6B7280",
             hover_color="#4B5563",
         ).pack(side="left", padx=8)
@@ -443,11 +546,24 @@ class ModernQuizApp:
             btn_bar,
             text="Save Question",
             command=save_new_question,
-            width=150,
+            width=155,
+            height=38,
             fg_color="#16A34A",
             hover_color="#15803D",
             font=ctk.CTkFont(size=13, weight="bold"),
         ).pack(side="left", padx=8)
+
+        # Scrollable list of ONLY teacher-added questions
+        custom_scroll = ctk.CTkScrollableFrame(
+            modal,
+            label_text="Teacher-Added Questions (Default questions cannot be deleted)",
+            label_font=ctk.CTkFont(size=12, weight="bold"),
+            height=135,
+            corner_radius=10,
+        )
+        custom_scroll.pack(fill="x", padx=22, pady=(4, 14))
+
+        refresh_teacher_list()
 
     def toggle_theme(self):
         if self.theme_switch.get() == 1:
