@@ -1,5 +1,6 @@
 # Python Knowledge Quiz App
-An interactive desktop quiz application built with Python and CustomTkinter.
+
+An interactive desktop quiz application built with Python and **CustomTkinter**.
 
 ## Features
 - Modern card-based GUI with Light/Dark mode toggle
@@ -10,8 +11,12 @@ An interactive desktop quiz application built with Python and CustomTkinter.
 - Scrollable review of missed or unanswered questions at the end
 
 ## How to Run
+
 1. Install CustomTkinter:
    ```bash
    pip install customtkinter
+   ```
+2. Run the app:
+   ```bash
    python3 "Oluwatosin quiz generator.py"
-   Once you commit those changes, your `README.md` will be properly formatted and completely match your uploaded file, and you're all set to submit `https://github.com/Osunmolatosin/python-quiz-app`.
+   ```
