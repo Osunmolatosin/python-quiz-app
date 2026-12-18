@@ -1,0 +1,27 @@
+{
+  "question": [
+    "Which Python data type is immutable?",
+    "Which Tkinter widget displays single-line text or images?",
+    "What method starts the Tkinter event loop?",
+    "Which module is used in Python to parse JSON files?",
+    "What is the default return value of a Python function without a return statement?",
+    "Which keyword is used to define a class in Python?",
+    "What does the len() function return when passed a list of 5 items?",
+    "Which operator is used for floor division in Python?",
+    "How do you start a single-line comment in Python?",
+    "Which method adds an item to the end of a Python list?"
+  ],
+  "answer": [2, 1, 3, 4, 2, 1, 3, 2, 4, 1],
+  "options": [
+    ["List", "Tuple", "Dictionary", "Set"],
+    ["Label", "Entry", "Canvas", "Frame"],
+    ["root.run()", "root.start()", "root.mainloop()", "root.execute()"],
+    ["csv", "pickle", "os", "json"],
+    ["0", "None", "False", "Empty String"],
+    ["class", "def", "struct", "object"],
+    ["4", "6", "5", "IndexError"],
+    ["/", "//", "%", "**"],
+    ["//", "/*", "<!--", "#"],
+    ["append()", "insert()", "extend()", "add()"]
+  ]
+}
