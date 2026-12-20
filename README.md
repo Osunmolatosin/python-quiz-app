@@ -8,4 +8,4 @@ Download the latest version directly from the **[v1.0.0 Release Page](https://gi
 
 * **macOS:** [Download `Oluwatosin.quiz.generator.app.zip`](https://github.com/Osunmolatosin/python-quiz-app/releases/download/v1.0.0/Oluwatosin.quiz.generator.app.zip)
   * Unzip the file, then double-click the `.app` file to launch.
-  * *If macOS says the app cannot be verified on first launch, right-click (or Control-click) the app → **Open** → **Open** again.*
+  * *If macOS says it could not verify the app, click **Done**, then open **System Settings → Privacy & Security**, scroll to **Security**, and click **Open Anyway**.*
