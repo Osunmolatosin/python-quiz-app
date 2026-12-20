@@ -1,22 +1,11 @@
-# Python Knowledge Quiz App
+## Download & Run (No Python Required)
 
-An interactive desktop quiz application built with Python and **CustomTkinter**.
+Download the latest version directly from the **[v1.0.0 Release Page](https://github.com/Osunmolatosin/python-quiz-app/releases/tag/v1.0.0)**:
 
-## Features
-- Modern card-based GUI with Light/Dark mode toggle
-- Randomized question sequence on launch and shuffled options on retake
-- Right-hand clickable Question Navigator (`1–10+`) with live Done/Remaining counts
-- Immediate right/wrong feedback with option locking
-- Teacher Panel (`+ Add Question`) to add and save new questions to `data.json`
-- Scrollable review of missed or unanswered questions at the end
+* **Windows:** [Download `Quiz_app.exe`](https://github.com/Osunmolatosin/python-quiz-app/releases/download/v1.0.0/Quiz_app.exe)
+  * Double-click `Quiz_app.exe` to launch.
+  * *If Windows SmartScreen shows a warning, click **More info** → **Run anyway**.*
 
-## How to Run
-
-1. Install CustomTkinter:
-   ```bash
-   pip install customtkinter
-   ```
-2. Run the app:
-   ```bash
-   python3 "Oluwatosin quiz generator.py"
-   ```
+* **macOS:** [Download `Oluwatosin.quiz.generator.app.zip`](https://github.com/Osunmolatosin/python-quiz-app/releases/download/v1.0.0/Oluwatosin.quiz.generator.app.zip)
+  * Unzip the file, then double-click the `.app` file to launch.
+  * *If macOS says the app cannot be verified on first launch, right-click (or Control-click) the app → **Open** → **Open** again.*
